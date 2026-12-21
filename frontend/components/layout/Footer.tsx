@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CROWDFUNDING_ADDRESS } from '@/lib/contract'
 
 export function Footer() {
   return (
@@ -13,7 +14,7 @@ export function Footer() {
           <Link href="/explore" className="hover:text-white transition">Explore</Link>
           <Link href="/create" className="hover:text-white transition">Create</Link>
           <a
-            href={`https://sepolia.etherscan.io/address/${process.env.NEXT_PUBLIC_CROWDFUNDING_ADDRESS}`}
+            href={`https://sepolia.etherscan.io/address/${CROWDFUNDING_ADDRESS}`}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-white transition"

@@ -23,19 +23,24 @@ export function HeroSection() {
     functionName: 'campaignCount',
   })
 
+  const ids = count ? Array.from({ length: Number(count) }, (_, i) => BigInt(i)) : []
+
   const { data: campaigns } = useReadContracts({
-    contracts: [
-      {
-        address: CROWDFUNDING_ADDRESS,
-        abi: CROWDFUNDING_ABI,
-        functionName: 'getCampaign' as const,
-        args: [0n],
-      },
-    ],
-    query: { enabled: count != null && count > 0n },
+    contracts: ids.map((id) => ({
+      address: CROWDFUNDING_ADDRESS,
+      abi: CROWDFUNDING_ABI,
+      functionName: 'getCampaign' as const,
+      args: [id] as [bigint],
+    })),
+    query: { enabled: ids.length > 0 },
   })
 
-  const featured = campaigns?.[0]?.result
+  // Feature the newest campaign that is still open, or the newest one if all have ended.
+  const newestFirst = (campaigns ?? [])
+    .map((r) => r.result)
+    .filter((c): c is NonNullable<typeof c> => c != null)
+    .reverse()
+  const featured = newestFirst.find((c) => timeLeft(c.deadline) !== 'Ended') ?? newestFirst[0]
   const raisedPct = featured && featured.goalAmount > 0n
     ? Math.min(100, Number((featured.raised * 100n) / featured.goalAmount))
     : 0
