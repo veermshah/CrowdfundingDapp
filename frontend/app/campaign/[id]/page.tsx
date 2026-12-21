@@ -1,6 +1,6 @@
 'use client'
 
-import { use, useState, useEffect } from 'react'
+import { use, useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import {
   useReadContract,
@@ -11,7 +11,7 @@ import {
   usePublicClient,
 } from 'wagmi'
 import { parseEther, getAddress, parseAbiItem } from 'viem'
-import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS } from '@/lib/contract'
+import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS, CROWDFUNDING_FROM_BLOCK } from '@/lib/contract'
 import { fmtEth, fmtUsd } from '@/lib/format'
 import { useEthPrice } from '@/lib/useEthPrice'
 import { EthAmount } from '@/components/ui/EthAmount'
@@ -73,6 +73,8 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const [inputError, setInputError] = useState('')
 
   const [donors, setDonors] = useState<Map<string, bigint>>(new Map())
+  // The live watcher can replay events the history query already returned, so count each log once.
+  const seenLogs = useRef(new Set<string>())
   const [donorsLoading, setDonorsLoading] = useState(true)
   const [refunds, setRefunds] = useState<Map<string, bigint>>(new Map())
   const [refundsLoading, setRefundsLoading] = useState(true)
@@ -87,20 +89,21 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         address: CROWDFUNDING_ADDRESS,
         event: CONTRIBUTED_EVENT,
         args: { campaignId },
-        fromBlock: 0n,
+        fromBlock: CROWDFUNDING_FROM_BLOCK,
         toBlock: 'latest',
       }),
       publicClient.getLogs({
         address: CROWDFUNDING_ADDRESS,
         event: REFUNDED_EVENT,
         args: { campaignId },
-        fromBlock: 0n,
+        fromBlock: CROWDFUNDING_FROM_BLOCK,
         toBlock: 'latest',
       }),
     ])
       .then(([contribLogs, refundLogs]) => {
         const contribMap = new Map<string, bigint>()
         for (const log of contribLogs) {
+          seenLogs.current.add(`${log.transactionHash}:${log.logIndex}`)
           const addr = getAddress(log.args.contributor!)
           contribMap.set(addr, (contribMap.get(addr) ?? 0n) + log.args.amount!)
         }
@@ -128,8 +131,11 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
     abi: CROWDFUNDING_ABI,
     eventName: 'Contributed',
     onLogs(logs) {
-      const matching = logs.filter((l) => l.args.campaignId === campaignId)
+      const matching = logs.filter(
+        (l) => l.args.campaignId === campaignId && !seenLogs.current.has(`${l.transactionHash}:${l.logIndex}`)
+      )
       if (matching.length === 0) return
+      for (const l of matching) seenLogs.current.add(`${l.transactionHash}:${l.logIndex}`)
       setDonors((prev) => {
         const next = new Map(prev)
         for (const log of matching) {

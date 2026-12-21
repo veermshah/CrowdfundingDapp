@@ -135,7 +135,7 @@ export function CampaignGrid() {
                     href={`/campaign/${campaign.id}`}
                     className="rounded-full bg-white/10 px-3 py-1.5 font-semibold transition group-hover:bg-white/20"
                   >
-                    Contribute
+                    {timeLeft(campaign.deadline) === 'Ended' ? 'View' : 'Contribute'}
                   </Link>
                 </div>
               </article>

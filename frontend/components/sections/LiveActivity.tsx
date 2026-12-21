@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useWatchContractEvent, usePublicClient } from 'wagmi'
 import { parseAbiItem, formatEther } from 'viem'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
-import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS } from '@/lib/contract'
+import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS, CROWDFUNDING_FROM_BLOCK } from '@/lib/contract'
 import { fmtEth, fmtUsd } from '@/lib/format'
 import { useEthPrice } from '@/lib/useEthPrice'
 import { EthAmount } from '@/components/ui/EthAmount'
@@ -52,16 +52,20 @@ export function LiveActivity() {
   const ethPrice = useEthPrice()
   const [entries, setEntries] = useState<ContribEntry[]>([])
   const [loading, setLoading] = useState(true)
+  // The live watcher can replay events the history query already returned, so count each log once.
+  const seenLogs = useRef(new Set<string>())
+  const [historyFailed, setHistoryFailed] = useState(false)
 
   // Load historical events on mount
   useEffect(() => {
     if (!publicClient) return
     setLoading(true)
+    setHistoryFailed(false)
     publicClient
       .getLogs({
         address: CROWDFUNDING_ADDRESS,
         event: CONTRIBUTED_EVENT,
-        fromBlock: 0n,
+        fromBlock: CROWDFUNDING_FROM_BLOCK,
         toBlock: 'latest',
       })
       .then(async (logs) => {
@@ -75,9 +79,10 @@ export function LiveActivity() {
           amount: l.args.amount!,
           timestamp: Number(blocks[i].timestamp),
         }))
+        for (const l of logs) seenLogs.current.add(`${l.transactionHash}:${l.logIndex}`)
         setEntries(historical)
       })
-      .catch(() => {})
+      .catch(() => setHistoryFailed(true))
       .finally(() => setLoading(false))
   }, [publicClient])
 
@@ -88,7 +93,10 @@ export function LiveActivity() {
     eventName: 'Contributed',
     onLogs(logs) {
       const now = Math.floor(Date.now() / 1000)
-      const incoming: ContribEntry[] = logs.map((l) => ({
+      const fresh = logs.filter((l) => !seenLogs.current.has(`${l.transactionHash}:${l.logIndex}`))
+      if (fresh.length === 0) return
+      for (const l of fresh) seenLogs.current.add(`${l.transactionHash}:${l.logIndex}`)
+      const incoming: ContribEntry[] = fresh.map((l) => ({
         campaignId: l.args.campaignId!,
         contributor: l.args.contributor!,
         amount: l.args.amount!,
@@ -137,7 +145,9 @@ export function LiveActivity() {
 
           {!loading && chartData.length === 0 && (
             <div className="flex h-48 items-center justify-center text-sm text-slate-500">
-              No contributions yet — the chart will populate live.
+              {historyFailed
+                ? 'Could not load past contributions from the RPC. New ones will still show up here.'
+                : 'No contributions yet. The chart will populate live.'}
             </div>
           )}
 
