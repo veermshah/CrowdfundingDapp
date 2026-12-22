@@ -39,7 +39,7 @@ export function StatsStrip() {
         : '—',
     },
     {
-      label: 'Active Campaigns',
+      label: 'Campaigns',
       value: count != null ? count.toString() : '—',
     },
     {
