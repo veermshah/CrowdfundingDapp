@@ -1,5 +1,9 @@
 # ChainFunded
 
+[![ChainFunded demo](media/demo.gif)](media/demo.mp4)
+
+[Watch the 24-second demo](media/demo.mp4)
+
 Created by:
 Veer Shah, VMS220003
 Casey Nguyen, CXN220034 
