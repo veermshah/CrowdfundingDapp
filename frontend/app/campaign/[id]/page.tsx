@@ -15,14 +15,12 @@ import { Tank } from '@/components/ui/Tank'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 
-type World = 'orange' | 'cobalt'
-
-function Shell({ world = 'orange', children }: { world?: World; children: React.ReactNode }) {
+function Shell({ missed = false, children }: { missed?: boolean; children: React.ReactNode }) {
   return (
-    <div className={`${world === 'orange' ? 'world-orange' : 'world-cobalt'} flex min-h-screen flex-col`}>
-      <Navbar over={world} />
+    <div className={`${missed ? 'accent-orange' : 'accent-cobalt'} flex min-h-screen flex-col`}>
+      <Navbar />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8 sm:py-12">{children}</main>
-      <Footer over={world} />
+      <Footer />
     </div>
   )
 }
@@ -59,7 +57,7 @@ function People({ list, you, happy, ethPrice }: { list: Backer[]; you?: string; 
               <div className="flex h-[73px] items-end justify-center">
                 <Face name={markFor(address)} size={76} happy={happy} className="-mb-px" />
               </div>
-              <div className="bg-ink px-2 pt-2 pb-3 text-white">
+              <div className="slab px-2 pt-2 pb-3">
                 <p className="display text-[1.1875rem]">{fmtEth(amount)} ETH</p>
               </div>
               {usd && <p className="mt-2 text-sm">{usd}</p>}
@@ -69,7 +67,7 @@ function People({ list, you, happy, ethPrice }: { list: Backer[]; you?: string; 
         })}
       </ul>
       {list.length > ROW && (
-        <button onClick={() => setAll(!all)} className="btn btn-line mt-6 !text-body">
+        <button onClick={() => setAll(!all)} className="btn btn-line mt-6">
           {all ? 'Show fewer' : `Show all ${list.length}`}
         </button>
       )}
@@ -173,8 +171,6 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
   const state = campaignState(campaign)
   const goalMet = state === 'met'
   const missed = state === 'missed'
-  const world: World = missed ? 'cobalt' : 'orange'
-  const panel = missed ? 'world-orange' : 'world-cobalt'
   const you = address && getAddress(address)
   const isCreator = you === getAddress(campaign.creator)
   const canWithdraw = isCreator && goalMet && !campaign.withdrawn
@@ -189,7 +185,7 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
   const goalUsd = fmtUsd(campaign.goalAmount, ethPrice)
 
   return (
-    <Shell world={world}>
+    <Shell missed={missed}>
       <Link href="/explore" className="link font-semibold">Back to explore</Link>
 
       <div className="mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16">
@@ -210,7 +206,7 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
 
           <div className="mt-8 space-y-6">
             {open && (
-              <form onSubmit={handleContribute} className={`${panel} p-5 sm:p-7`}>
+              <form onSubmit={handleContribute} className="panel p-5 sm:p-7">
                 <h2 className="text-2xl">Back this campaign</h2>
                 <label htmlFor="amount" className="mt-4 mb-2 block font-semibold">Amount in ETH</label>
                 <div className="flex flex-wrap gap-3">
@@ -237,7 +233,7 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
             )}
 
             {canWithdraw && (
-              <div className={`${panel} p-5 sm:p-7`}>
+              <div className="panel p-5 sm:p-7">
                 <h2 className="text-2xl">You met the goal</h2>
                 <p className="mt-3 mb-5">
                   Withdraw <strong>{fmtEth(campaign.raised)} ETH</strong>
@@ -250,7 +246,7 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
             )}
 
             {canRefund && (
-              <div className={`${panel} p-5 sm:p-7`}>
+              <div className="panel p-5 sm:p-7">
                 <h2 className="text-2xl">Take your ETH back</h2>
                 <p className="mt-3 mb-5">
                   This campaign ended short of its goal, so your <strong>{fmtEth(myContribution)} ETH</strong>
@@ -263,7 +259,7 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
             )}
 
             {writeError && (
-              <p role="alert" className={`${panel} p-4 font-semibold break-words`}>
+              <p role="alert" className="border-l-8 border-(--orange) bg-(--soft) p-4 font-semibold break-words">
                 {writeError.message.split('\n')[0]}
               </p>
             )}
@@ -294,7 +290,7 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
             >
               {campaign.withdrawn && (
                 <div className="absolute inset-0 flex flex-col items-center justify-end gap-4">
-                  <p className="display px-4 text-center text-2xl">Empty. The creator has been paid.</p>
+                  <p className="display px-2 text-center text-[1.1875rem] sm:text-2xl">Empty. The creator has been paid.</p>
                   <Face name="house" size={130} happy />
                 </div>
               )}
@@ -308,7 +304,7 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
               href={`https://sepolia.etherscan.io/address/${CROWDFUNDING_ADDRESS}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="display block bg-ink pt-2 pb-3 text-center text-xl underline-offset-4 hover:underline"
+              className="display slab block pt-2 pb-3 text-center text-xl underline-offset-4 hover:underline"
             >
               Crowdfunding.sol
             </a>

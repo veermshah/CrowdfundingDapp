@@ -91,7 +91,7 @@ export function LiveActivity() {
       <p className="mt-3 text-lg">Read straight from the contract&apos;s events. New ones appear as blocks are mined.</p>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_400px]">
-        <div className="world-cobalt flex min-w-0 flex-col p-5 sm:p-7">
+        <div className="panel flex min-w-0 flex-col p-5 sm:p-7">
           <p className="display text-4xl sm:text-5xl">{total === undefined ? '…' : `${fmtEth(total)} ETH`}</p>
           <p className="mt-2">contributed{!loading && !historyFailed && ` in ${plural(entries.length, 'transaction')}`}</p>
 
@@ -116,20 +116,20 @@ export function LiveActivity() {
                     domain={['dataMin', 'dataMax']}
                     ticks={ticks}
                     tickFormatter={label}
-                    tick={{ fill: '#fff', fontSize: 13 }}
-                    axisLine={{ stroke: 'var(--orange)', strokeWidth: 5 }}
+                    tick={{ fill: 'var(--deep)', fontSize: 13 }}
+                    axisLine={{ stroke: 'var(--deep)', strokeWidth: 2 }}
                     tickLine={false}
                     tickMargin={8}
                     minTickGap={32}
                   />
                   <YAxis
-                    tick={{ fill: '#fff', fontSize: 13 }}
+                    tick={{ fill: 'var(--deep)', fontSize: 13 }}
                     axisLine={false}
                     tickLine={false}
                     width={44}
                   />
                   <Tooltip
-                    contentStyle={{ background: '#fff', border: 0, borderRadius: 0, color: 'var(--deep)' }}
+                    contentStyle={{ background: '#fff', border: '2px solid var(--deep)', borderRadius: 0, color: 'var(--deep)' }}
                     labelStyle={{ color: 'var(--deep)' }}
                     itemStyle={{ color: 'var(--deep)', fontWeight: 700 }}
                     labelFormatter={(ts) => new Date(Number(ts) * 1000).toLocaleString()}
@@ -138,12 +138,12 @@ export function LiveActivity() {
                   <Area
                     type="stepAfter"
                     dataKey="ethTotal"
-                    stroke="var(--orange)"
-                    strokeWidth={3}
-                    fill="var(--orange)"
-                    fillOpacity={1}
+                    stroke="var(--cobalt)"
+                    strokeWidth={4}
+                    fill="var(--cobalt)"
+                    fillOpacity={0.12}
                     dot={false}
-                    activeDot={{ r: 6, fill: '#fff', stroke: 'var(--orange)' }}
+                    activeDot={{ r: 6, fill: '#fff', stroke: 'var(--cobalt)' }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -152,7 +152,7 @@ export function LiveActivity() {
           )}
         </div>
 
-        <div className="world-cobalt p-5 sm:p-7">
+        <div className="panel p-5 sm:p-7">
           <h2 className="text-2xl">Most recent</h2>
 
           {loading && <div className="loading mt-5 h-72" />}

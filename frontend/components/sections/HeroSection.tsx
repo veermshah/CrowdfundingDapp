@@ -25,7 +25,7 @@ function Crowd({ backers, right }: { backers: Backer[]; right: boolean }) {
           </span>
         ))}
       </div>
-      <div className={`flex min-h-9 items-center justify-around bg-ink pb-0.5 ${right ? 'flex-row-reverse' : ''}`}>
+      <div className={`flex min-h-9 items-center justify-around slab pb-0.5 ${right ? 'flex-row-reverse' : ''}`}>
         {cast.map((c, i) => (
           <span key={i} className={`display w-[72px] text-center text-[1.1875rem] max-sm:w-11 ${i > 2 ? 'max-sm:hidden' : ''}`}>
             {c.amount !== undefined && fmtEth(c.amount)}
@@ -51,7 +51,7 @@ function Half({ side, headline, outcome, action, campaign, backers, known }: Hal
   const goal = campaign?.goalAmount ?? 1n
   const raised = campaign?.raised ?? 0n
   return (
-    <div className={`${right ? 'world-cobalt' : 'world-orange'} min-w-0 overflow-hidden pt-8 sm:pt-10`}>
+    <div className={`${right ? 'accent-orange' : 'accent-cobalt'} min-w-0 overflow-hidden pt-8 sm:pt-10`}>
       <Crowd backers={backers} right={right} />
 
       <p
@@ -78,7 +78,7 @@ function Half({ side, headline, outcome, action, campaign, backers, known }: Hal
             mirror={right}
             className="h-52 sm:h-64 lg:h-[clamp(240px,34vh,340px)] max-sm:[--wall:9px]"
           />
-          <p className="display bg-ink py-1.5 text-center text-[clamp(0.8rem,3.9vw,1.35rem)]">
+          <p className="display slab py-1.5 text-center text-[clamp(0.8rem,3.9vw,1.35rem)]">
             {campaign ? <span className="lg:hidden">{fmtEth(raised)} of {fmtEth(goal)} ETH</span> : null}
             <span className={campaign ? 'max-lg:hidden' : ''}>Crowdfunding.sol</span>
           </p>
@@ -127,7 +127,7 @@ export function HeroSection() {
           </div>
           <Link
             href={`/campaign/${featured.id}`}
-            className="world-cobalt flex flex-wrap items-baseline justify-center gap-x-3 px-4 py-4 text-center hover:underline"
+            className="panel flex flex-wrap items-baseline justify-center gap-x-3 px-4 py-4 text-center hover:underline"
           >
             <span>Showing the live balance of</span>
             <span className="display text-xl">{featured.title}</span>
@@ -142,11 +142,11 @@ export function HeroSection() {
 function SplitClock({ deadline }: { deadline: bigint }) {
   return (
     <div className="relative p-1.5">
-      <div className="world-orange rounded-full">
+      <div className="accent-cobalt rounded-full">
         <Clock deadline={deadline} />
       </div>
       <div aria-hidden="true" className="absolute inset-0 p-1.5 [clip-path:inset(-8px_-8px_-8px_50%)]">
-        <div className="world-cobalt rounded-full">
+        <div className="accent-orange rounded-full [--on:#fff]!">
           <Clock deadline={deadline} />
         </div>
       </div>

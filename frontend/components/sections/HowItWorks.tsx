@@ -15,7 +15,7 @@ const steps = [
 
 const endings = [
   {
-    world: "world-orange",
+    accent: "accent-cobalt",
     title: "Goal met: the creator gets paid",
     description: "As soon as the goal is reached, the creator can withdraw everything raised.",
     call: "withdrawFunds",
@@ -23,7 +23,7 @@ const endings = [
     cast: ["house"] as const,
   },
   {
-    world: "world-cobalt",
+    accent: "accent-orange",
     title: "Goal missed: every backer gets paid back",
     description: "If the deadline passes short of the goal, each backer can take back exactly what they put in.",
     call: "refund",
@@ -46,7 +46,7 @@ export function HowItWorks() {
                   <Face key={name} name={name} size={name === "house" ? 110 : 60} className="max-w-full min-w-0 shrink!" />
                 ))}
               </div>
-              <div className="world-cobalt p-6 sm:min-h-48">
+              <div className="panel border-t-[6px] border-ink p-6 sm:min-h-48">
                 <h2 className="text-2xl">
                   {i + 1}. {step.title}
                 </h2>
@@ -59,18 +59,18 @@ export function HowItWorks() {
         <h2 className="mt-16 text-3xl sm:text-4xl">3. One line of code picks the ending</h2>
       </div>
 
-      <div className="mt-8 grid border-t-[6px] border-(--cobalt) md:grid-cols-2">
+      <div className="mx-auto mt-10 grid max-w-7xl gap-x-6 gap-y-14 px-4 pb-16 sm:px-8 sm:pb-20 md:grid-cols-2">
         {endings.map((e) => (
-          <div key={e.call} className={`${e.world} flex min-w-0 flex-col`}>
-            <div className="flex-1 px-4 pt-10 sm:px-8 lg:px-12">
+          <div key={e.call} className={`${e.accent} flex min-w-0 flex-col`}>
+            <div className="flex-1">
               <h3 className="max-w-[13em] text-2xl sm:text-3xl">{e.title}</h3>
               <p className="mt-4 max-w-md text-lg">{e.description}</p>
               <p className="mt-8 font-mono text-sm">{e.call}()</p>
-              <pre className={`${e.world === "world-orange" ? "world-cobalt" : "world-orange"} mt-2 overflow-x-auto p-4 font-mono text-[0.68rem] leading-relaxed sm:p-5 sm:text-sm`}>
+              <pre className="panel mt-2 overflow-x-auto p-4 font-mono text-[0.68rem] leading-relaxed sm:p-5 sm:text-sm">
                 <code>{e.code}</code>
               </pre>
             </div>
-            <div className="mt-12 flex items-end gap-4 px-4 sm:px-8 lg:px-12">
+            <div className="mt-10 flex items-end gap-4 px-6">
               {e.cast.map((name) => (
                 <Face key={name} name={name} happy size={name === "house" ? 130 : 64} className="min-w-0 shrink!" />
               ))}

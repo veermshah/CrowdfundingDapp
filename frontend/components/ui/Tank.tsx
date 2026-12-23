@@ -210,7 +210,7 @@ export function Tank({ raised, goal, backers, empty = false, mirror = false, cla
   return (
     <div className={`tank ${className}`}>
       <div ref={box} className="absolute inset-0 overflow-hidden">
-        {!backers && !empty && <Fill height={goalPx * share} line={goalPx} />}
+        {!backers && !empty && <Fill height={goalPx * share} />}
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
       </div>
       {size.h > 0 && <div className="tank-goal" style={{ bottom: goalPx }} />}
@@ -219,13 +219,9 @@ export function Tank({ raised, goal, backers, empty = false, mirror = false, cla
   )
 }
 
-/** A flat level. The goal line shows through it in the ground colour once the level is past it. */
-function Fill({ height, line }: { height: number; line: number }) {
-  return (
-    <div className="tank-fill overflow-hidden border-b-[3px] border-ground" style={{ height }}>
-      <div className="absolute inset-x-0 h-[5px] bg-ground" style={{ bottom: line - 5.5 }} />
-    </div>
-  )
+/** A flat level, with a gap above the floor so a low one still shows. */
+function Fill({ height }: { height: number }) {
+  return <div className="tank-fill border-b-[3px] border-ground" style={{ height }} />
 }
 
 /** The same tank at card size: only a level and the goal line. */
@@ -235,8 +231,8 @@ export function TankLevel({ raised, goal, empty = false }: { raised: bigint; goa
   return (
     <div aria-hidden="true" className="px-3">
       <div className="tank h-24 [--wall:7px]">
+        {!empty && <Fill height={share * line} />}
         <div className="tank-goal" style={{ bottom: line }} />
-        {!empty && <Fill height={share * line} line={line} />}
       </div>
       <div className="h-3 bg-ink" />
     </div>

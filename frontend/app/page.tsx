@@ -6,8 +6,8 @@ import { StatsStrip } from "../components/sections/StatsStrip";
 
 export default function Home() {
   return (
-    <div className="world-orange min-h-screen">
-      <Navbar over="split" />
+    <div className="min-h-screen">
+      <Navbar />
       <main>
         <HeroSection />
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 py-16 sm:px-8 sm:py-20">
