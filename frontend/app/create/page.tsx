@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
 import { parseEther } from 'viem'
 import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS } from '@/lib/contract'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
+import { Face } from '@/components/ui/Mark'
 
 const CATEGORIES = ['Environment', 'Health', 'Education', 'Technology', 'Community', 'Other']
 
@@ -28,9 +28,9 @@ export default function CreatePage() {
 
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash })
 
-  if (isSuccess) {
-    router.push('/explore')
-  }
+  useEffect(() => {
+    if (isSuccess) router.push('/explore')
+  }, [isSuccess, router])
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -68,121 +68,113 @@ export default function CreatePage() {
 
   const isSubmitting = isPending || isConfirming
 
+  const error = formError || writeError?.message.split('\n')[0]
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="world-orange flex min-h-screen flex-col">
       <Navbar />
-      <main className="mx-auto max-w-2xl px-6 py-16 sm:px-10">
-        <div className="mb-8">
-          <Link href="/explore" className="text-sm text-slate-400 hover:text-slate-200 transition">
-            ← Back to explore
-          </Link>
-          <h1 className="mt-4 text-3xl font-bold">Create a Campaign</h1>
-          <p className="mt-2 text-slate-400">
-            Your campaign is stored on-chain. Once created, the goal and deadline are immutable.
+      <main className="mx-auto grid w-full max-w-7xl flex-1 gap-10 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-[5fr_6fr] lg:gap-16">
+        <div className="flex flex-col">
+          <h1 className="text-4xl sm:text-6xl">Create a campaign</h1>
+          <p className="mt-5 max-w-md text-lg">
+            Your campaign is stored in the contract. Once it is live, nobody can change the goal or the deadline, including you.
           </p>
+          <div className="mt-auto pt-10 max-lg:hidden">
+            <div className="px-10">
+              <Face name="house" size={210} />
+            </div>
+            <div className="bg-ink px-10 py-4">
+              <p className="display text-xl">Meet the goal and it all goes to you</p>
+            </div>
+          </div>
         </div>
 
-        {!isConnected && (
-          <div className="mb-6 rounded-xl border border-yellow-400/20 bg-yellow-400/5 px-6 py-4 text-yellow-300">
-            Connect your wallet using the button in the navbar before creating a campaign.
-          </div>
-        )}
+        <form onSubmit={handleSubmit} className="world-cobalt space-y-6 p-5 sm:p-8">
+          {!isConnected && (
+            <p className="border-l-8 border-ink pl-4 font-semibold">
+              Connect your wallet with the button at the top before you launch.
+            </p>
+          )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-5">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">Title</label>
+          <Field label="Title" name="title">
+            <input
+              id="title"
+              name="title"
+              value={form.title}
+              onChange={handleChange}
+              placeholder="Solar Rooftops for Schools"
+              className="field"
+            />
+          </Field>
+
+          <Field label="Description" name="description">
+            <textarea
+              id="description"
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              rows={5}
+              placeholder="What the money is for and why it matters"
+              className="field"
+            />
+          </Field>
+
+          <Field label="Category" name="category">
+            <select id="category" name="category" value={form.category} onChange={handleChange} className="field">
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </Field>
+
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Goal in ETH" name="goalEth">
               <input
-                name="title"
-                value={form.title}
+                id="goalEth"
+                name="goalEth"
+                value={form.goalEth}
                 onChange={handleChange}
-                placeholder="Solar Rooftops for Schools"
-                className="w-full rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm placeholder-slate-500 focus:border-cyan-400/50 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
+                type="number"
+                step="0.001"
+                min="0.001"
+                placeholder="10"
+                className="field"
               />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">Description</label>
-              <textarea
-                name="description"
-                value={form.description}
+            </Field>
+            <Field label="Hours to run" name="durationHours">
+              <input
+                id="durationHours"
+                name="durationHours"
+                value={form.durationHours}
                 onChange={handleChange}
-                rows={4}
-                placeholder="Describe your project, what the funds will be used for, and why it matters…"
-                className="w-full rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm placeholder-slate-500 focus:border-cyan-400/50 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
+                type="number"
+                step="0.5"
+                min="0.5"
+                placeholder="24"
+                className="field"
               />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">Category</label>
-              <select
-                name="category"
-                value={form.category}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm focus:border-cyan-400/50 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-300">Goal (ETH)</label>
-                <input
-                  name="goalEth"
-                  value={form.goalEth}
-                  onChange={handleChange}
-                  type="number"
-                  step="0.001"
-                  min="0.001"
-                  placeholder="10"
-                  className="w-full rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm placeholder-slate-500 focus:border-cyan-400/50 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-300">Duration (hours)</label>
-                <input
-                  name="durationHours"
-                  value={form.durationHours}
-                  onChange={handleChange}
-                  type="number"
-                  step="0.5"
-                  min="0.5"
-                  placeholder="24"
-                  className="w-full rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm placeholder-slate-500 focus:border-cyan-400/50 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
-                />
-              </div>
-            </div>
+            </Field>
           </div>
 
-          {formError && (
-            <p className="rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-400">
-              {formError}
-            </p>
+          {error && (
+            <p role="alert" className="world-orange p-4 font-semibold break-words">{error}</p>
           )}
 
-          {writeError && (
-            <p className="rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-400">
-              {writeError.message.split('\n')[0]}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={!isConnected || isSubmitting}
-            className="w-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-300 py-3 text-sm font-semibold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isPending
-              ? 'Confirm in MetaMask…'
-              : isConfirming
-              ? 'Waiting for confirmation…'
-              : 'Launch Campaign'}
+          <button type="submit" disabled={!isConnected || isSubmitting} className="btn w-full">
+            {isPending ? 'Confirm in your wallet' : isConfirming ? 'Waiting for the network' : 'Launch campaign'}
           </button>
         </form>
       </main>
       <Footer />
+    </div>
+  )
+}
+
+function Field({ label, name, children }: { label: string; name: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={name} className="mb-2 block font-semibold">{label}</label>
+      {children}
     </div>
   )
 }
