@@ -6,6 +6,10 @@ Casey Nguyen, CXN220034
 
 Decentralized crowdfunding dapp with a Next.js frontend and a Solidity smart contract built with Hardhat.
 
+[![Split screen: a crowdfunding campaign pays its creator on one side and refunds every backer on the other](docs/film-preview.webp)](https://www.veermshah.com/projects/chainfund/#film)
+
+[Watch the film with sound](https://www.veermshah.com/projects/chainfund/#film) (0:45).
+
 Live demo: https://chainfunded.vercel.app/
 
 This would be the easiest place to test our code since all the contracts are already deployed and the frontend is configured to point to the correct Sepolia addresses. You can create campaigns, contribute, and withdraw funds directly from the live app.
