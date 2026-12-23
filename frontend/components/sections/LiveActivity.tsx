@@ -1,29 +1,22 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect, useRef } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useWatchContractEvent, usePublicClient } from 'wagmi'
-import { parseAbiItem } from 'viem'
+import type { PublicClient } from 'viem'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
-import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS, CROWDFUNDING_FROM_BLOCK } from '@/lib/contract'
+import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS } from '@/lib/contract'
 import { fmtEth } from '@/lib/format'
+import { getContributions, type Contribution } from '@/lib/contributions'
+import { useCampaigns } from '@/lib/useCampaigns'
 import { useEthPrice } from '@/lib/useEthPrice'
 import { plural, shortAddress } from '@/lib/campaign'
 import { EthAmount } from '@/components/ui/EthAmount'
 import { Face, markFor } from '@/components/ui/Mark'
 
-type ContribEntry = {
-  campaignId: bigint
-  contributor: `0x${string}`
-  amount: bigint
-  timestamp: number // unix seconds
-}
+type ContribEntry = Contribution & { timestamp: number } // unix seconds
 
 type ChartPoint = { ts: number; ethTotal: number }
-
-const CONTRIBUTED_EVENT = parseAbiItem(
-  'event Contributed(uint256 indexed campaignId, address indexed contributor, uint256 amount)'
-)
 
 function timeAgo(ts: number): string {
   const secs = Math.floor(Date.now() / 1000) - ts
@@ -60,68 +53,37 @@ function axis(points: ChartPoint[]): { ticks: number[]; label: (ts: number) => s
 }
 
 export function LiveActivity() {
-  const publicClient = usePublicClient()
+  const publicClient = usePublicClient() as PublicClient | undefined
   const ethPrice = useEthPrice()
-  const [entries, setEntries] = useState<ContribEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  // The live watcher can replay events the history query already returned, so count each log once.
-  const seenLogs = useRef(new Set<string>())
-  const [historyFailed, setHistoryFailed] = useState(false)
+  const { campaigns, failed: campaignsFailed, refetch } = useCampaigns()
+  const total = campaigns?.reduce((sum, c) => sum + c.raised, 0n)
 
-  // Load historical events on mount
-  useEffect(() => {
-    if (!publicClient) return
-    setLoading(true)
-    setHistoryFailed(false)
-    publicClient
-      .getLogs({
-        address: CROWDFUNDING_ADDRESS,
-        event: CONTRIBUTED_EVENT,
-        fromBlock: CROWDFUNDING_FROM_BLOCK,
-        toBlock: 'latest',
-      })
-      .then(async (logs) => {
-        // Fetch block timestamps in parallel
-        const blocks = await Promise.all(
-          logs.map((l) => publicClient.getBlock({ blockNumber: l.blockNumber! }))
-        )
-        const historical: ContribEntry[] = logs.map((l, i) => ({
-          campaignId: l.args.campaignId!,
-          contributor: l.args.contributor!,
-          amount: l.args.amount!,
-          timestamp: Number(blocks[i].timestamp),
-        }))
-        for (const l of logs) seenLogs.current.add(`${l.transactionHash}:${l.logIndex}`)
-        setEntries(historical)
-      })
-      .catch(() => setHistoryFailed(true))
-      .finally(() => setLoading(false))
-  }, [publicClient])
+  const history = useQuery({
+    queryKey: ['contributions', publicClient?.chain?.id, String(total)],
+    enabled: !!publicClient && total !== undefined,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    queryFn: async (): Promise<ContribEntry[]> => {
+      const found = await getContributions(publicClient!, total!)
+      const blocks = await Promise.all(found.map((c) => publicClient!.getBlock({ blockNumber: c.blockNumber })))
+      return found.map((c, i) => ({ ...c, timestamp: Number(blocks[i].timestamp) }))
+    },
+  })
+  const entries = history.data ?? []
+  const historyFailed = campaignsFailed || history.isError
+  const loading = history.isPending && !historyFailed
 
-  // Append live events as they arrive
+  // A new contribution changes the total raised, which reloads the list above.
   useWatchContractEvent({
     address: CROWDFUNDING_ADDRESS,
     abi: CROWDFUNDING_ABI,
     eventName: 'Contributed',
-    onLogs(logs) {
-      const now = Math.floor(Date.now() / 1000)
-      const fresh = logs.filter((l) => !seenLogs.current.has(`${l.transactionHash}:${l.logIndex}`))
-      if (fresh.length === 0) return
-      for (const l of fresh) seenLogs.current.add(`${l.transactionHash}:${l.logIndex}`)
-      const incoming: ContribEntry[] = fresh.map((l) => ({
-        campaignId: l.args.campaignId!,
-        contributor: l.args.contributor!,
-        amount: l.args.amount!,
-        timestamp: now,
-      }))
-      setEntries((prev) => [...prev, ...incoming])
-    },
+    onLogs: refetch,
   })
 
   const chartData = buildChartData(entries)
   const { ticks, label } = axis(chartData)
   const recent = [...entries].sort((a, b) => b.timestamp - a.timestamp).slice(0, 8)
-  const totalEth = entries.reduce((s, e) => s + e.amount, 0n)
 
   return (
     <section id="activity">
@@ -130,15 +92,15 @@ export function LiveActivity() {
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_400px]">
         <div className="world-cobalt flex min-w-0 flex-col p-5 sm:p-7">
-          <p className="display text-4xl sm:text-5xl">{loading ? '…' : `${fmtEth(totalEth)} ETH`}</p>
-          <p className="mt-2">contributed in {loading ? '…' : plural(entries.length, 'transaction')}</p>
+          <p className="display text-4xl sm:text-5xl">{total === undefined ? '…' : `${fmtEth(total)} ETH`}</p>
+          <p className="mt-2">contributed{!loading && !historyFailed && ` in ${plural(entries.length, 'transaction')}`}</p>
 
           {loading && <div role="status" aria-label="Loading contributions" className="loading mt-6 h-72" />}
 
           {!loading && chartData.length === 0 && (
             <p className="mt-6 grid h-72 max-w-sm content-center">
               {historyFailed
-                ? 'Could not load past contributions from the Ethereum node. New ones will still show up here.'
+                ? 'Could not load the contributions from the Ethereum node. Reload the page to try again.'
                 : 'No contributions yet. The chart starts with the first one.'}
             </p>
           )}
@@ -195,7 +157,7 @@ export function LiveActivity() {
 
           {loading && <div className="loading mt-5 h-72" />}
 
-          {!loading && recent.length === 0 && <p className="mt-5">Listening for contributions.</p>}
+          {!loading && recent.length === 0 && <p className="mt-5">{historyFailed ? 'Nothing to show.' : 'Listening for contributions.'}</p>}
 
           {!loading && recent.length > 0 && (
             <ul className="mt-5 space-y-4">

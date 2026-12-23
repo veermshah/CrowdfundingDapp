@@ -111,7 +111,7 @@ function CampaignView({ campaignId }: { campaignId: bigint }) {
     query: { enabled: !!address },
   })
 
-  const { backers, refunds, status, reload } = useBackers(campaignId, refetch)
+  const { backers, refunds, status, reload } = useBackers(campaign, refetch)
 
   const {
     writeContract,

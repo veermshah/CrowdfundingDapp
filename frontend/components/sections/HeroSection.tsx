@@ -94,10 +94,10 @@ function Half({ side, headline, outcome, action, campaign, backers, known }: Hal
 }
 
 export function HeroSection() {
-  const { campaigns } = useCampaigns()
+  const { campaigns, refetch } = useCampaigns()
   // Feature the newest campaign that is still open, or the newest one if all have ended.
   const featured = campaigns?.find(isOpen) ?? campaigns?.[0]
-  const { backers, status } = useBackers(featured?.id)
+  const { backers, status } = useBackers(featured, refetch)
   const shared = { campaign: featured, backers, known: status === 'ready' }
 
   return (
