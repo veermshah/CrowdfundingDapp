@@ -13,6 +13,11 @@ export const CROWDFUNDING_ADDRESS = (
     : DEFAULT_CROWDFUNDING_ADDRESS
 ) as `0x${string}`
 
+// Block the default Sepolia contract was deployed in (see hardhat/ignition/deployments/chain-11155111/journal.jsonl).
+// Starting event queries here keeps the range small; many public RPCs reject a scan from block 0.
+export const CROWDFUNDING_FROM_BLOCK =
+  CROWDFUNDING_ADDRESS.toLowerCase() === DEFAULT_CROWDFUNDING_ADDRESS.toLowerCase() ? 10751837n : 0n
+
 export const hardhatLocal = defineChain({
   id: 31337,
   name: 'Hardhat Local',

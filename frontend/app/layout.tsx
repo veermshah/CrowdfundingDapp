@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { DM_Sans, Sora } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Dela_Gothic_One, Martian_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -8,16 +8,24 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
 });
 
-const sora = Sora({
-  variable: "--font-sora",
+const dela = Dela_Gothic_One({
+  variable: "--font-dela",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const martian = Martian_Mono({
+  variable: "--font-martian",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "ChainFund | Transparent Crowdfunding",
+  title: "ChainFund | All-or-nothing crowdfunding on Ethereum",
   description:
-    "A decentralized crowdfunding UI for trustless campaign creation, transparent donations, and on-chain milestone funding.",
+    "The contract holds the money. If a campaign meets its goal the creator gets paid. If it misses, every backer can take their ETH back.",
 };
+
+export const viewport: Viewport = { themeColor: "#1f2ff5" };
 
 export default function RootLayout({
   children,
@@ -27,9 +35,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${sora.variable} h-full scroll-smooth antialiased`}
+      className={`${dmSans.variable} ${dela.variable} ${martian.variable} h-full antialiased`}
     >
-      <body className="min-h-full font-sans text-slate-100">
+      <body className="world-orange min-h-full">
         <Providers>{children}</Providers>
       </body>
     </html>

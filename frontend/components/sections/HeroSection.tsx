@@ -1,117 +1,155 @@
 'use client'
 
 import Link from 'next/link'
-import { useReadContract, useReadContracts } from 'wagmi'
-import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS } from '@/lib/contract'
+import { isOpen, type Campaign } from '@/lib/campaign'
 import { fmtEth } from '@/lib/format'
-import { useEthPrice } from '@/lib/useEthPrice'
-import { EthAmount } from '../ui/EthAmount'
-import { Pill } from '../ui/Pill'
+import { useBackers, type Backer } from '@/lib/useBackers'
+import { useCampaigns } from '@/lib/useCampaigns'
+import { Clock } from '../ui/Clock'
+import { Face, MARKS, markFor, type MarkName } from '../ui/Mark'
+import { Tank } from '../ui/Tank'
 
-function timeLeft(deadline: bigint): string {
-  const now = BigInt(Math.floor(Date.now() / 1000))
-  if (deadline <= now) return 'Ended'
-  const days = Math.floor(Number(deadline - now) / 86400)
-  return `${days}d left`
+/** The featured campaign's largest backers, standing on a slab with what each put in. */
+function Crowd({ backers, right }: { backers: Backer[]; right: boolean }) {
+  const top = backers.slice(0, 5)
+  const cast: { name: MarkName; amount?: bigint }[] =
+    top.length > 0
+      ? top.map((b) => ({ name: markFor(b.address), amount: b.amount }))
+      : (Object.keys(MARKS) as MarkName[]).map((name) => ({ name }))
+  return (
+    <div className={`w-[86%] ${right ? 'ml-auto' : ''}`}>
+      <div className={`flex items-end justify-around ${right ? 'flex-row-reverse' : ''}`}>
+        {cast.map((c, i) => (
+          <span key={i} className={i > 2 ? 'max-sm:hidden' : ''}>
+            <Face name={c.name} size={72} className="max-sm:h-auto max-sm:w-11" />
+          </span>
+        ))}
+      </div>
+      <div className={`flex min-h-9 items-center justify-around bg-ink pb-0.5 ${right ? 'flex-row-reverse' : ''}`}>
+        {cast.map((c, i) => (
+          <span key={i} className={`display w-[72px] text-center text-[1.1875rem] max-sm:w-11 ${i > 2 ? 'max-sm:hidden' : ''}`}>
+            {c.amount !== undefined && fmtEth(c.amount)}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+type HalfProps = {
+  side: 'left' | 'right'
+  headline: React.ReactNode
+  outcome: string
+  action: React.ReactNode
+  campaign?: Campaign
+  backers: Backer[]
+  known: boolean
+}
+
+function Half({ side, headline, outcome, action, campaign, backers, known }: HalfProps) {
+  const right = side === 'right'
+  const goal = campaign?.goalAmount ?? 1n
+  const raised = campaign?.raised ?? 0n
+  return (
+    <div className={`${right ? 'world-cobalt' : 'world-orange'} min-w-0 overflow-hidden pt-8 sm:pt-10`}>
+      <Crowd backers={backers} right={right} />
+
+      <p
+        className={`display mt-6 px-3 text-[clamp(1.3rem,6.5vw,2.6rem)] sm:px-5 lg:text-[clamp(2.4rem,3.9vw,4.1rem)] lg:whitespace-nowrap ${right ? 'text-left' : 'text-right'}`}
+      >
+        {headline}
+      </p>
+
+      <div className={`mt-6 flex items-end gap-6 px-4 sm:px-8 lg:mt-8 ${right ? 'lg:flex-row-reverse' : ''}`}>
+        <div className={`hidden min-w-0 flex-1 pb-9 lg:block ${right ? 'text-right' : ''}`}>
+          {campaign && (
+            <>
+              <p className="display text-6xl">{fmtEth(raised)}</p>
+              <p className="display mt-1 text-2xl">of {fmtEth(goal)} ETH</p>
+            </>
+          )}
+        </div>
+        <div className="mx-auto w-full max-w-[460px] lg:w-[58%]">
+          <Tank
+            raised={raised}
+            goal={goal}
+            backers={known ? backers : campaign ? undefined : []}
+            empty={campaign?.withdrawn}
+            mirror={right}
+            className="h-52 sm:h-64 lg:h-[clamp(240px,34vh,340px)] max-sm:[--wall:9px]"
+          />
+          <p className="display bg-ink py-1.5 text-center text-[clamp(0.8rem,3.9vw,1.35rem)]">
+            {campaign ? <span className="lg:hidden">{fmtEth(raised)} of {fmtEth(goal)} ETH</span> : null}
+            <span className={campaign ? 'max-lg:hidden' : ''}>Crowdfunding.sol</span>
+          </p>
+        </div>
+      </div>
+
+      <div className={`flex flex-col gap-5 px-3 pt-8 pb-12 sm:px-8 ${right ? 'items-start lg:items-end lg:text-right' : 'items-end text-right lg:items-start lg:text-left'}`}>
+        <h2 className="max-w-[15em] text-[clamp(1.1875rem,5vw,1.75rem)]">{outcome}</h2>
+        {action}
+      </div>
+    </div>
+  )
 }
 
 export function HeroSection() {
-  const ethPrice = useEthPrice()
-  const { data: count } = useReadContract({
-    address: CROWDFUNDING_ADDRESS,
-    abi: CROWDFUNDING_ABI,
-    functionName: 'campaignCount',
-  })
-
-  const { data: campaigns } = useReadContracts({
-    contracts: [
-      {
-        address: CROWDFUNDING_ADDRESS,
-        abi: CROWDFUNDING_ABI,
-        functionName: 'getCampaign' as const,
-        args: [0n],
-      },
-    ],
-    query: { enabled: count != null && count > 0n },
-  })
-
-  const featured = campaigns?.[0]?.result
-  const raisedPct = featured && featured.goalAmount > 0n
-    ? Math.min(100, Number((featured.raised * 100n) / featured.goalAmount))
-    : 0
+  const { campaigns } = useCampaigns()
+  // Feature the newest campaign that is still open, or the newest one if all have ended.
+  const featured = campaigns?.find(isOpen) ?? campaigns?.[0]
+  const { backers, status } = useBackers(featured?.id)
+  const shared = { campaign: featured, backers, known: status === 'ready' }
 
   return (
-    <section className="grid items-center gap-10 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:pt-16">
-      <div className="animate-reveal space-y-6">
-        <Pill tone="brand">Decentralized Crowdfunding on Ethereum</Pill>
-        <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-          Fund bold ideas with complete on-chain transparency.
-        </h1>
-        <p className="max-w-xl text-base leading-7 text-slate-400 sm:text-lg">
-          Raise crypto directly from supporters. Smart contracts enforce every rule — no middlemen, no hidden fees.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/explore"
-            className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-200"
-          >
-            Explore Campaigns
-          </Link>
-          <Link
-            href="/create"
-            className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-slate-100 transition hover:border-white/60 hover:bg-white/10"
-          >
-            Create Campaign
-          </Link>
-        </div>
+    <section className="relative">
+      <h1 className="sr-only">The contract holds the money: all-or-nothing crowdfunding on Ethereum</h1>
+      <div className="grid grid-cols-2">
+        <Half
+          {...shared}
+          side="left"
+          headline={<>The <br className="lg:hidden" />contract</>}
+          outcome="Goal met: the creator gets paid"
+          action={<Link href="/explore" className="btn">Explore<span className="max-sm:hidden">&nbsp;campaigns</span></Link>}
+        />
+        <Half
+          {...shared}
+          side="right"
+          headline={<>holds <br className="lg:hidden" />the money</>}
+          outcome="Goal missed: every backer gets paid back"
+          action={<Link href="/create" className="btn">Create<span className="max-sm:hidden">&nbsp;a campaign</span></Link>}
+        />
       </div>
 
-      <div className="animate-drift glass-panel relative overflow-hidden rounded-3xl p-7 sm:p-8">
-        <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-cyan-300/20 blur-3xl" />
-        <div className="absolute -bottom-10 -left-8 h-44 w-44 rounded-full bg-amber-300/25 blur-3xl" />
-
-        <div className="relative space-y-5">
-          <div className="flex items-center justify-between">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Featured Campaign</p>
-            <Pill tone="accent">Live on-chain</Pill>
+      {featured && (
+        <>
+          <div className="absolute top-7 left-1/2 -translate-x-1/2 max-lg:hidden">
+            <SplitClock deadline={featured.deadline} />
           </div>
-
-          <h2 className="text-2xl font-semibold text-white">
-            {featured ? featured.title : 'No campaigns yet — be the first!'}
-          </h2>
-
-          <div className="space-y-3 rounded-2xl border border-white/15 bg-slate-950/40 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm text-slate-400">Raised</p>
-              {featured
-                ? <EthAmount wei={featured.raised} ethPrice={ethPrice} className="text-3xl font-semibold text-white" usdClassName="text-emerald-400 text-xl font-semibold" />
-                : <p className="text-3xl font-semibold text-white">—</p>
-              }
-            </div>
-            <div className="h-2 rounded-full bg-slate-800">
-              <div
-                className="h-2 rounded-full bg-gradient-to-r from-cyan-400 to-sky-300"
-                style={{ width: `${raisedPct}%` }}
-              />
-            </div>
-            <div className="flex justify-between text-sm text-slate-400">
-              <span>{featured ? `Goal: ${fmtEth(featured.goalAmount)} ETH` : '—'}</span>
-              <span>{featured ? timeLeft(featured.deadline) : '—'}</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 text-sm text-slate-200">
-            <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
-              <p className="text-xs text-slate-400">Backers</p>
-              <p className="mt-1 text-2xl font-semibold">{featured ? Number(featured.backerCount) : '—'}</p>
-            </div>
-            <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
-              <p className="text-xs text-slate-400">Campaigns</p>
-              <p className="mt-1 text-2xl font-semibold">{count != null ? count.toString() : '—'}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+          <Link
+            href={`/campaign/${featured.id}`}
+            className="world-cobalt flex flex-wrap items-baseline justify-center gap-x-3 px-4 py-4 text-center hover:underline"
+          >
+            <span>Showing the live balance of</span>
+            <span className="display text-xl">{featured.title}</span>
+          </Link>
+        </>
+      )}
     </section>
+  )
+}
+
+/** One clock across the seam, each half in its own side's colours. */
+function SplitClock({ deadline }: { deadline: bigint }) {
+  return (
+    <div className="relative p-1.5">
+      <div className="world-orange rounded-full">
+        <Clock deadline={deadline} />
+      </div>
+      <div aria-hidden="true" className="absolute inset-0 p-1.5 [clip-path:inset(-8px_-8px_-8px_50%)]">
+        <div className="world-cobalt rounded-full">
+          <Clock deadline={deadline} />
+        </div>
+      </div>
+    </div>
   )
 }

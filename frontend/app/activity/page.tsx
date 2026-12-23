@@ -1,14 +1,12 @@
-'use client'
-
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { LiveActivity } from '@/components/sections/LiveActivity'
 
 export default function ActivityPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="world-orange flex min-h-screen flex-col">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-14">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-8 sm:py-16">
         <LiveActivity />
       </main>
       <Footer />
