@@ -28,7 +28,7 @@ export default function ExplorePage() {
   const missed = all.filter((c) => campaignState(c) === 'missed')
 
   return (
-    <div className="world-orange flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-8 sm:py-16">
@@ -44,17 +44,10 @@ export default function ExplorePage() {
           {!isLoading && all.length === 0 && <NoCampaigns failed={failed} />}
           {group('Open now', all.filter(isOpen))}
           {group('Goal met', all.filter((c) => !isOpen(c) && campaignState(c) === 'met'))}
+          {group('Goal missed, refunds open', missed)}
         </div>
-
-        {missed.length > 0 && (
-          <div className="world-cobalt">
-            <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-16">
-              {group('Goal missed, refunds open', missed)}
-            </div>
-          </div>
-        )}
       </main>
-      <Footer over={missed.length > 0 ? 'cobalt' : 'orange'} />
+      <Footer />
     </div>
   )
 }

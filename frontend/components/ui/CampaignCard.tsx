@@ -12,7 +12,7 @@ export function CampaignCard({ campaign, ethPrice }: { campaign: Campaign; ethPr
   return (
     <Link
       href={`/campaign/${campaign.id}`}
-      className={`${missed ? 'world-orange' : 'world-cobalt'} group flex h-full flex-col p-5 hover:outline-[6px] hover:outline-white sm:p-6`}
+      className={`${missed ? 'accent-orange' : 'accent-cobalt'} panel flex h-full flex-col p-5 hover:outline-4 hover:outline-ink sm:p-6`}
     >
       <div className="flex justify-between gap-3 text-[0.9375rem] font-semibold">
         <span>{campaign.category}</span>
@@ -57,7 +57,7 @@ export function CardsLoading({ count = 3 }: { count?: number }) {
 
 export function NoCampaigns({ failed }: { failed: boolean }) {
   return (
-    <div className="world-cobalt flex flex-col items-start gap-6 p-6 sm:p-10">
+    <div className="panel flex flex-col items-start gap-6 p-6 sm:p-10">
       <h2 className="text-2xl sm:text-3xl">{failed ? 'The contract did not answer' : 'No campaigns yet'}</h2>
       {failed ? (
         <p>The Ethereum node this site reads from may be busy. Reload the page to try again.</p>

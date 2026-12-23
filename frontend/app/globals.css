@@ -1,49 +1,53 @@
 @import "tailwindcss";
 
 /*
- * Two colours and white type. A "world" sets the ground colour and the ink that sits on it;
- * a panel is the other world, so everything inside it flips without extra classes.
- * White on orange is only used for display type at 19px and up. Small text there is --t.
+ * White pages with navy text. One accent marks what a campaign is doing: cobalt while it is open
+ * or funded, orange once it has missed its goal. The accent is for tanks, coins, characters, slabs
+ * and buttons, never a page background. Goal lines use the other accent so they stand out.
  */
 :root {
   --orange: #f26a14;
   --cobalt: #1f2ff5;
   --deep: #070b52;
+  --soft: #f4f5fa;
+  --g: #fff;
 }
 
 @theme inline {
   --color-ground: var(--g);
   --color-ink: var(--k);
-  --color-body: var(--t);
+  --color-body: var(--deep);
   --font-sans: var(--font-dm-sans), "Segoe UI", sans-serif;
   --font-display: var(--font-dela), "Arial Black", sans-serif;
   --font-mono: var(--font-martian), ui-monospace, monospace;
   --breakpoint-xs: 26rem;
 }
 
-.world-orange {
-  --g: var(--orange);
+/* --k is the accent, --on is text that sits on it, --goal is the goal line. */
+.accent-cobalt {
   --k: var(--cobalt);
-  --t: var(--deep);
+  --on: #fff;
+  --goal: var(--orange);
 }
-
-.world-cobalt {
-  --g: var(--cobalt);
+.accent-orange {
   --k: var(--orange);
-  --t: #fff;
+  --on: var(--deep);
+  --goal: var(--cobalt);
 }
 
-.world-orange,
-.world-cobalt {
+.panel {
+  --g: var(--soft);
   background: var(--g);
-  color: var(--t);
 }
 
-html {
-  background: var(--orange);
+.slab {
+  background: var(--k);
+  color: var(--on);
 }
 
 body {
+  background: #fff;
+  color: var(--deep);
   font-family: var(--font-dm-sans), "Segoe UI", sans-serif;
   font-weight: 500;
 }
@@ -56,39 +60,42 @@ h3,
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: 0.005em;
-  color: #fff;
   text-wrap: balance;
 }
 
 :focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--deep);
   outline-offset: 3px;
 }
 
-/* Buttons */
+/* Buttons are cobalt on every page. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 48px;
   padding: 8px 20px 10px;
-  background: var(--k);
+  background: var(--cobalt);
   color: #fff;
   font: 400 1.1875rem/1.1 var(--font-dela), "Arial Black", sans-serif;
   text-align: center;
   cursor: pointer;
 }
 .btn:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 4px #fff;
+  background: var(--deep);
 }
 .btn:disabled {
   cursor: not-allowed;
-  background: transparent;
-  box-shadow: inset 0 0 0 3px var(--k);
+  background: #dfe1ee;
+  color: #5b5f8c;
 }
 .btn-line {
   background: transparent;
-  box-shadow: inset 0 0 0 3px var(--k);
+  color: var(--deep);
+  box-shadow: inset 0 0 0 2px var(--deep);
+}
+.btn-line:hover:not(:disabled) {
+  color: #fff;
 }
 
 .link {
@@ -106,21 +113,18 @@ h3,
   min-width: 0;
   min-height: 50px;
   padding: 11px 14px;
-  border: 3px solid var(--k);
+  border: 2px solid #8387b0;
   border-radius: 0;
-  background: transparent;
-  color: var(--t);
+  background: #fff;
+  color: var(--deep);
   font-size: 1rem;
 }
 .field::placeholder {
-  color: color-mix(in srgb, var(--t) 72%, var(--g));
+  color: #666a94;
 }
 .field:focus {
-  border-color: #fff;
-  outline: none;
-}
-.field option {
-  background: var(--g);
+  border-color: var(--cobalt);
+  outline: 1px solid var(--cobalt);
 }
 
 /* A backer's face. The mark comes from the wallet address. */
@@ -152,7 +156,7 @@ h3,
   right: calc(var(--wall, 14px) * -2);
   height: 5px;
   translate: 0 2.5px;
-  background: var(--k);
+  background: var(--goal);
 }
 .tank-fill {
   position: absolute;
@@ -163,7 +167,7 @@ h3,
 .loading {
   position: relative;
   overflow: hidden;
-  background: var(--k);
+  background: var(--soft);
 }
 .loading::after {
   content: "";
@@ -171,7 +175,7 @@ h3,
   inset: auto auto 24px 24px;
   width: 25%;
   height: 12px;
-  background: var(--g);
+  background: var(--k);
   animation: loading 1.2s ease-in-out infinite alternate;
 }
 @keyframes loading {

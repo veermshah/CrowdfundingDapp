@@ -5,7 +5,7 @@ export function Clock({ deadline, className = '' }: { deadline: bigint; classNam
   const t = timeParts(deadline)
   return (
     <div
-      className={`grid size-24 shrink-0 place-content-center rounded-full border-[6px] border-ground bg-ink text-center outline-[6px] outline-ink sm:size-28 ${className}`}
+      className={`grid size-24 shrink-0 place-content-center rounded-full border-[6px] border-ground slab text-center outline-[6px] outline-ink sm:size-28 ${className}`}
     >
       {t ? (
         <>

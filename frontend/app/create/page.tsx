@@ -71,7 +71,7 @@ export default function CreatePage() {
   const error = formError || writeError?.message.split('\n')[0]
 
   return (
-    <div className="world-orange flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="mx-auto grid w-full max-w-7xl flex-1 gap-10 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-[5fr_6fr] lg:gap-16">
         <div className="flex flex-col">
@@ -83,13 +83,13 @@ export default function CreatePage() {
             <div className="px-10">
               <Face name="house" size={210} />
             </div>
-            <div className="bg-ink px-10 py-4">
+            <div className="slab px-10 py-4">
               <p className="display text-xl">Meet the goal and it all goes to you</p>
             </div>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="world-cobalt space-y-6 p-5 sm:p-8">
+        <form onSubmit={handleSubmit} className="panel space-y-6 p-5 sm:p-8">
           {!isConnected && (
             <p className="border-l-8 border-ink pl-4 font-semibold">
               Connect your wallet with the button at the top before you launch.
@@ -157,7 +157,7 @@ export default function CreatePage() {
           </div>
 
           {error && (
-            <p role="alert" className="world-orange p-4 font-semibold break-words">{error}</p>
+            <p role="alert" className="border-l-8 border-(--orange) bg-white p-4 font-semibold break-words">{error}</p>
           )}
 
           <button type="submit" disabled={!isConnected || isSubmitting} className="btn w-full">

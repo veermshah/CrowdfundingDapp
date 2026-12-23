@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { CROWDFUNDING_ADDRESS } from '@/lib/contract'
 
-export function Footer({ over = 'orange' }: { over?: 'orange' | 'cobalt' }) {
+export function Footer() {
   return (
-    <footer className={over === 'orange' ? 'world-cobalt' : 'world-orange'}>
+    <footer className="panel">
       <div className="mx-auto flex w-full max-w-7xl flex-col justify-between gap-6 px-4 py-10 sm:flex-row sm:items-end sm:px-8">
         <div>
           <p className="display text-2xl">ChainFund</p>

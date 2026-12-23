@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     "The contract holds the money. If a campaign meets its goal the creator gets paid. If it misses, every backer can take their ETH back.",
 };
 
-export const viewport: Viewport = { themeColor: "#1f2ff5" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({
   children,
@@ -37,7 +37,7 @@ export default function RootLayout({
       lang="en"
       className={`${dmSans.variable} ${dela.variable} ${martian.variable} h-full antialiased`}
     >
-      <body className="world-orange min-h-full">
+      <body className="accent-cobalt min-h-full">
         <Providers>{children}</Providers>
       </body>
     </html>
