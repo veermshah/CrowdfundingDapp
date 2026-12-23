@@ -5,7 +5,7 @@ import { CROWDFUNDING_ABI, CROWDFUNDING_ADDRESS } from './contract'
 import type { Campaign } from './campaign'
 
 /** Every campaign in the contract, newest first. The query cache is shared, so sections can each call this. */
-export function useCampaigns(): { campaigns: Campaign[] | undefined; isLoading: boolean; failed: boolean } {
+export function useCampaigns(): { campaigns: Campaign[] | undefined; isLoading: boolean; failed: boolean; refetch: () => void } {
   const count = useReadContract({
     address: CROWDFUNDING_ADDRESS,
     abi: CROWDFUNDING_ABI,
@@ -29,6 +29,10 @@ export function useCampaigns(): { campaigns: Campaign[] | undefined; isLoading: 
 
   return {
     campaigns: campaigns?.length === 0 && ids.length > 0 ? undefined : campaigns,
+    refetch: () => {
+      count.refetch()
+      list.refetch()
+    },
     isLoading: count.isLoading || list.isLoading,
     failed: count.isError || list.isError || (ids.length > 0 && read?.length === 0),
   }

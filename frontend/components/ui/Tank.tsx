@@ -138,7 +138,10 @@ export function Tank({ raised, goal, backers, empty = false, mirror = false, cla
     el.height = size.h * ratio
 
     const list = contents
-      ? contents.split(',').map((s) => ({ address: s.split(':')[0], amount: BigInt(s.split(':')[1]) }))
+      ? contents.split(',').map((s): Backer => {
+          const [address, amount] = s.split(':')
+          return { address: address as `0x${string}`, amount: BigInt(amount) }
+        })
       : []
     const coins = makeCoins(list, goal, size.w, goalPx)
     const style = getComputedStyle(el)
@@ -219,8 +222,8 @@ export function Tank({ raised, goal, backers, empty = false, mirror = false, cla
 /** A flat level. The goal line shows through it in the ground colour once the level is past it. */
 function Fill({ height, line }: { height: number; line: number }) {
   return (
-    <div className="tank-fill overflow-hidden" style={{ height }}>
-      <div className="absolute inset-x-0 h-[5px] bg-ground" style={{ bottom: line - 2.5 }} />
+    <div className="tank-fill overflow-hidden border-b-[3px] border-ground" style={{ height }}>
+      <div className="absolute inset-x-0 h-[5px] bg-ground" style={{ bottom: line - 5.5 }} />
     </div>
   )
 }
